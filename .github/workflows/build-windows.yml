@@ -14,15 +14,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y g++-mingw-w64-x86-64 make zip
 
-      - name: Build Windows binary
+      - name: Find Makefile and Build
         run: |
+          MAKEFILE_PATH=$(find . -name "Makefile" | head -n 1)
+          echo "Found Makefile at: $MAKEFILE_PATH"
+          if [ -z "$MAKEFILE_PATH" ]; then
+            echo "Nincs Makefile a repóban! Jelenlegi fájlok:"
+            find . -maxdepth 3
+            exit 1
+          fi
+          cd $(dirname "$MAKEFILE_PATH")
           CXX=x86_64-w64-mingw32-g++ make build-win32
           make win32-distro
 
       - name: Collect output files
         run: |
           mkdir -p ./output
-          find . -maxdepth 2 \( -name "*.exe" -o -name "*.zip" \) -exec cp {} ./output/ \;
+          find . -type f \( -name "*.exe" -o -name "*.zip" \) -exec cp {} ./output/ \;
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v5
