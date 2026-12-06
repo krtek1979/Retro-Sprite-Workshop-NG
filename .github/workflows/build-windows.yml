@@ -19,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$HOME/SDK/SDL2"
-          gh release download -R libsdl-org/SDL -p "SDL2-devel-*-mingw.tar.gz" -O sdl2.tar.gz
+          gh release download release-2.30.11 -R libsdl-org/SDL -p "SDL2-devel-*-mingw.tar.gz" -O sdl2.tar.gz
           tar -xzf sdl2.tar.gz --strip-components=1 -C "$HOME/SDK/SDL2"
 
       - name: Build Windows binary
