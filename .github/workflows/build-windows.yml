@@ -5,18 +5,25 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: '8.0.x'
-      - name: Build
-        shell: pwsh
+      
+      - name: Install MinGW and build tools
         run: |
-          $proj = Get-ChildItem -Recurse -Filter *.csproj | Select-Object -First 1
-          dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true -o ./output
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-x86-64 make zip
+
+      - name: Build Windows binary
+        run: |
+          CXX=x86_64-w64-mingw32-g++ make build-win32
+          make win32-distro
+
+      - name: Collect output files
+        run: |
+          mkdir -p ./output
+          find . -maxdepth 2 \( -name "*.exe" -o -name "*.zip" \) -exec cp {} ./output/ \;
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v5
         with:
