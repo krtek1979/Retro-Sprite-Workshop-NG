@@ -12,12 +12,14 @@ jobs:
       - name: Install MinGW and build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++-mingw-w64-x86-64 make zip wget tar
+          sudo apt-get install -y g++-mingw-w64-x86-64 make zip curl jq tar
 
       - name: Download and setup SDL2 MinGW SDK
         run: |
           mkdir -p "$HOME/SDK/SDL2"
-          wget -q https://github.com -O sdl2.tar.gz
+          SDL_URL=$(curl -s https://github.com | jq -r '.assets[] | select(.name | test("SDL2-devel-.*-mingw\\.tar\\.gz$")) | .browser_download_url')
+          echo "Downloading SDL2 from: $SDL_URL"
+          curl -L "$SDL_URL" -o sdl2.tar.gz
           tar -xzf sdl2.tar.gz --strip-components=1 -C "$HOME/SDK/SDL2"
 
       - name: Build Windows binary
